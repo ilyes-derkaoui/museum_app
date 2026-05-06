@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -35,6 +36,8 @@ class _HomeScreenState extends State<HomeScreen>
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
   bool _langMenuOpen = false;
+  bool _showLeftInfo = false;
+  bool _showRightInfo = false;
 
   @override
   void initState() {
@@ -61,9 +64,31 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  // ── Language selector overlay ─────────────────────────
+  // ── Top Bar Overlays ──────────────────────────────────
   void _toggleLangMenu() {
-    setState(() => _langMenuOpen = !_langMenuOpen);
+    setState(() {
+      _langMenuOpen = !_langMenuOpen;
+      _showLeftInfo = false;
+      _showRightInfo = false;
+    });
+    HapticFeedback.lightImpact();
+  }
+
+  void _toggleLeftInfo() {
+    setState(() {
+      _showLeftInfo = !_showLeftInfo;
+      _showRightInfo = false;
+      _langMenuOpen = false;
+    });
+    HapticFeedback.lightImpact();
+  }
+
+  void _toggleRightInfo() {
+    setState(() {
+      _showRightInfo = !_showRightInfo;
+      _showLeftInfo = false;
+      _langMenuOpen = false;
+    });
     HapticFeedback.lightImpact();
   }
 
@@ -91,19 +116,31 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildLogoImage(String path, double size) {
-    return Image.asset(
-      path,
+    return Container(
       width: size,
       height: size,
-      fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: kGold, width: 1.5),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: kGold.withOpacity(0.6), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          path,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            color: kDarkGreen,
+            child: Icon(Icons.shield_outlined, color: kGold, size: size * 0.55),
+          ),
         ),
-        child: Icon(Icons.shield_outlined, color: kGold, size: size * 0.55),
       ),
     );
   }
@@ -133,18 +170,24 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
 
-          // ── Language dropdown ────────────────────────
-          if (_langMenuOpen) _buildLangOverlay(),
-
           // ── Dismiss tap ─────────────────────────────
-          if (_langMenuOpen)
+          if (_langMenuOpen || _showLeftInfo || _showRightInfo)
             Positioned.fill(
               child: GestureDetector(
-                onTap: () => setState(() => _langMenuOpen = false),
+                onTap: () => setState(() {
+                  _langMenuOpen = false;
+                  _showLeftInfo = false;
+                  _showRightInfo = false;
+                }),
                 behavior: HitTestBehavior.opaque,
                 child: const ColoredBox(color: Colors.transparent),
               ),
             ),
+
+          // ── Dropdowns / Tooltips ──────────────────────
+          if (_langMenuOpen) _buildLangOverlay(),
+          if (_showLeftInfo) _buildLeftInfoOverlay(),
+          if (_showRightInfo) _buildRightInfoOverlay(),
 
           // ── Chatbot FAB ────────────────────────────
           Positioned(
@@ -201,10 +244,11 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           // Background image
           Image.asset(
-            'assets/images/background.jpg',
+            'assets/images/backg.jpg',
             width: double.infinity,
             height: double.infinity,
             fit: BoxFit.cover,
+            alignment: const Alignment(0, -0.8),
             errorBuilder: (_, __, ___) => Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -237,82 +281,42 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ── TOP BAR ──────────────────────────────────────────
   Widget _buildTopBar(bool isRTL) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: kDarkGreen.withOpacity(0.85),
-        border: Border(
-          bottom: BorderSide(color: kGold.withOpacity(0.3), width: 0.5),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: kDarkGreen.withOpacity(0.65),
+            border: Border(
+              bottom: BorderSide(color: kGold.withOpacity(0.25), width: 0.5),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Left logo (Tappable)
+              _PressableButton(
+                onTap: _toggleLeftInfo,
+                child: _logoLeft(),
+              ),
+              // Language button — CENTER
+              Flexible(child: _buildLangButton()),
+              // Right logo (Tappable)
+              _PressableButton(
+                onTap: _toggleRightInfo,
+                child: _logoRight(),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Left logo + text
-          Row(
-            children: [
-              _logoLeft(),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: isRTL
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _lang.t('ministry'),
-                    style: GoogleFonts.cairo(
-                      fontSize: 8,
-                      color: kCream.withOpacity(0.85),
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  Text(
-                    'MINISTÈRE DE LA\nDÉFENSE NATIONALE',
-                    style: TextStyle(
-                      fontSize: 6,
-                      color: kCream.withOpacity(0.5),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          // Language button — CENTER
-          _buildLangButton(),
-          // Right logo + text
-          Row(
-            children: [
-              Column(
-                crossAxisAlignment: isRTL
-                    ? CrossAxisAlignment.start
-                    : CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    _lang.t('direction'),
-                    style: GoogleFonts.cairo(
-                      fontSize: 8,
-                      color: kCream.withOpacity(0.85),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Text(
-                    'DIRECTION DE L\'INFORMATION\nET DE LA COMMUNICATION',
-                    style: TextStyle(
-                      fontSize: 6,
-                      color: Color(0x88F5F0E8),
-                      letterSpacing: 0.5,
-                    ),
-                    textAlign: TextAlign.end,
-                  ),
-                ],
-              ),
-              const SizedBox(width: 8),
-              _logoRight(),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -437,6 +441,124 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                 );
               }).toList(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLeftInfoOverlay() {
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 70,
+      left: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: TweenAnimationBuilder<double>(
+          duration: const Duration(milliseconds: 250),
+          tween: Tween(begin: 0.0, end: 1.0),
+          curve: Curves.easeOutBack,
+          builder: (context, value, child) {
+            return Transform.scale(
+              scale: value,
+              alignment: Alignment.topLeft,
+              child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
+            );
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0D1B0D).withOpacity(0.85),
+                  border: Border.all(color: kGold.withOpacity(0.5), width: 1),
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.4),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.shield_outlined, color: kGold, size: 14),
+                    const SizedBox(width: 8),
+                    Text(
+                      _lang.t('ministry').toUpperCase(),
+                      style: GoogleFonts.cairo(
+                        fontSize: 10,
+                        color: kCream,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRightInfoOverlay() {
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 70,
+      right: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: TweenAnimationBuilder<double>(
+          duration: const Duration(milliseconds: 250),
+          tween: Tween(begin: 0.0, end: 1.0),
+          curve: Curves.easeOutBack,
+          builder: (context, value, child) {
+            return Transform.scale(
+              scale: value,
+              alignment: Alignment.topRight,
+              child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
+            );
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0D1B0D).withOpacity(0.85),
+                  border: Border.all(color: kGold.withOpacity(0.5), width: 1),
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.4),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _lang.t('direction').toUpperCase(),
+                      style: GoogleFonts.cairo(
+                        fontSize: 10,
+                        color: kCream,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.info_outline, color: kGold, size: 14),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

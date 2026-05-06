@@ -5,7 +5,7 @@ import '../models/artifact.dart';
 
 class ApiService {
   // Use 10.0.2.2 for Android Emulator, 127.0.0.1 for web/desktop
-  static const String baseUrl = 'http://10.0.2.2:8000/api';
+  static const String baseUrl = 'http://172.20.10.7:8000/api';
   static String? _adminToken;
 
   static void setAdminToken(String token) => _adminToken = token;

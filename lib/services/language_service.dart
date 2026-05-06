@@ -21,7 +21,7 @@ class LanguageService extends ChangeNotifier {
   static const Map<String, Map<String, String>> _translations = {
     // ─── ARABE ───────────────────────────────────────────────
     'ar': {
-      'app_title': 'المتحف المركزي للجيش',
+      'app_title': 'المتحف المركزي للجيش "الرئيس الراحل الشاذلي بن جديد"',
       'republic': 'الجمهورية الجزائرية الديمقراطية الشعبية',
       'ministry': 'وزارة الدفاع الوطني',
       'army': 'أركان الجيش الوطني الشعبي',
@@ -53,7 +53,7 @@ class LanguageService extends ChangeNotifier {
     },
     // ─── FRANÇAIS ────────────────────────────────────────────
     'fr': {
-      'app_title': 'Musée de l\'Armée Centrale',
+      'app_title': 'Musée Central de l\'Armée "Défunt Président Chadli Bendjedid"',
       'republic': 'République Algérienne Démocratique et Populaire',
       'ministry': 'Ministère de la Défense Nationale',
       'army': 'État-major de l\'Armée Nationale Populaire',
@@ -85,7 +85,7 @@ class LanguageService extends ChangeNotifier {
     },
     // ─── ENGLISH ─────────────────────────────────────────────
     'en': {
-      'app_title': 'Central Army Museum',
+      'app_title': 'Central Army Museum "Late President Chadli Bendjedid"',
       'republic': 'People\'s Democratic Republic of Algeria',
       'ministry': 'Ministry of National Defence',
       'army': 'General Staff of the National People\'s Army',
@@ -117,7 +117,7 @@ class LanguageService extends ChangeNotifier {
     },
     // ─── ESPAÑOL ─────────────────────────────────────────────
     'es': {
-      'app_title': 'Museo Central del Ejército',
+      'app_title': 'Museo Central del Ejército "Difunto Presidente Chadli Bendjedid"',
       'republic': 'República Argelina Democrática y Popular',
       'ministry': 'Ministerio de Defensa Nacional',
       'army': 'Estado Mayor del Ejército Nacional Popular',
@@ -149,7 +149,7 @@ class LanguageService extends ChangeNotifier {
     },
     // ─── РУССКИЙ ─────────────────────────────────────────────
     'ru': {
-      'app_title': 'Центральный военный музей',
+      'app_title': 'Центральный военный музей "Покойный президент Шадли Бенджедид"',
       'republic': 'Алжирская Народная Демократическая Республика',
       'ministry': 'Министерство национальной обороны',
       'army': 'Генеральный штаб Национальной народной армии',
@@ -181,7 +181,7 @@ class LanguageService extends ChangeNotifier {
     },
     // ─── 中文 ─────────────────────────────────────────────────
     'zh': {
-      'app_title': '中央军事博物馆',
+      'app_title': '中央军事博物馆 “已故总统查德利·本·杰迪德”',
       'republic': '阿尔及利亚人民民主共和国',
       'ministry': '国防部',
       'army': '国家人民军总参谋部',
@@ -213,7 +213,7 @@ class LanguageService extends ChangeNotifier {
     },
     // ─── ITALIANO ─────────────────────────────────────────────
     'it': {
-      'app_title': 'Museo Centrale dell\'Esercito',
+      'app_title': 'Museo Centrale dell\'Esercito "Defunto Presidente Chadli Bendjedid"',
       'republic': 'Repubblica Popolare Democratica Algerina',
       'ministry': 'Ministero della Difesa Nazionale',
       'army': 'Stato Maggiore dell\'Esercito Nazionale Popolare',

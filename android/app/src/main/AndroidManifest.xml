@@ -6,9 +6,9 @@
     <!-- Flashlight / torch -->
     <uses-permission android:name="android.permission.FLASHLIGHT" />
     <application
-        android:label="museum_app"
+        android:label="MUSCAN"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/launcher_icon">
         <activity
             android:name=".MainActivity"
             android:exported="true"

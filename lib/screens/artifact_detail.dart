@@ -90,6 +90,12 @@ class _ArtifactDetailScreenState extends State<ArtifactDetailScreen>
   String get _description =>
       widget.artifact.translatedDescription(_lang.currentLang);
 
+  String get _currentShort {
+    return LanguageService.languages
+        .firstWhere((l) => l['code'] == _lang.currentLang,
+            orElse: () => LanguageService.languages[0])['short']!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isRTL = _lang.isRTL;
@@ -206,46 +212,10 @@ class _ArtifactDetailScreenState extends State<ArtifactDetailScreen>
             },
           ),
           const SizedBox(width: 8),
-          // Language chips (horizontal scroll)
+          // Language dropdown button
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: LanguageService.languages.map((lang) {
-                  final selected = lang['code'] == _lang.currentLang;
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      _lang.setLanguage(lang['code']!);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.only(right: 6),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? _kGold
-                            : _kDark2.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: selected ? _kGold : _kGold.withOpacity(0.3),
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        lang['short']!,
-                        style: GoogleFonts.montserrat(
-                          color: selected ? _kDark : _kCream.withOpacity(0.8),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+            child: Center(
+              child: _buildLangButton(),
             ),
           ),
           const SizedBox(width: 8),
@@ -259,6 +229,51 @@ class _ArtifactDetailScreenState extends State<ArtifactDetailScreen>
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLangButton() {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        setState(() => _showLangPanel = !_showLangPanel);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: _showLangPanel
+              ? _kGold.withOpacity(0.2)
+              : _kDark2.withOpacity(0.6),
+          border: Border.all(
+            color: _showLangPanel ? _kGold : _kGold.withOpacity(0.5),
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.language, color: _kGold, size: 14),
+            const SizedBox(width: 6),
+            Text(
+              _currentShort,
+              style: GoogleFonts.montserrat(
+                color: _kGold,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(width: 4),
+            AnimatedRotation(
+              turns: _showLangPanel ? 0.5 : 0.0,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(Icons.keyboard_arrow_down, color: _kGold, size: 14),
+            ),
+          ],
+        ),
       ),
     );
   }
